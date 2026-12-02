@@ -15,15 +15,22 @@ dsh plugin --profile web add "file:/path/to/dsh-swarm/plugin"
 dsh plugin --profile web add dsh-swarm
 ```
 
-然后在 profile 的 `cordis.patch.yml` 里插入一行（`dsh plugin add` 只装包，不改图层）：
+包内自带 `cordis.patch.yml`，并通过 `package.json` 的 `dsh.bundle.patch` 声明为**图层**：
+
+```json
+"dsh": { "bundle": { "patch": ["./cordis.patch.yml"] } }
+```
+
+所以 `dsh plugin add` 安装后**自动生效**，不需要手改 profile 的 patch 层（已在本机 dsh 0.2.0-rc.2 验证：
+`dsh --profile web --dump-config` 会组合出 `# == dsh-swarm` + `- id: swarm`）。
+
+需要覆盖默认配置时，再在 profile 的 `cordis.patch.yml` 写单条覆盖：
 
 ```yaml
-- insert:
-    - id: swarm
-      name: "dsh-swarm"
-      config:
-        storageRoot: "~/.dsh/storages/swarm"   # 省略则为 $DSH_HOME/storages/swarm
-        waitBudgetMs: 3000                      # swarm_wait 单次工具调用内的轮询预算
+- id: swarm
+  config:
+    storageRoot: "~/.dsh/storages/swarm"   # 省略则为 $DSH_HOME/storages/swarm
+    waitBudgetMs: 3000                      # swarm_wait 单次工具调用内的轮询预算
 ```
 
 重启 dsh（或 `dsh web`）后，`/swarm <任务>` 可用。加载证据：`<storageRoot>/.loaded`。
