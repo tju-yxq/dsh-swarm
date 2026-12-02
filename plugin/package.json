@@ -1,0 +1,61 @@
+{
+  "name": "dsh-swarm",
+  "version": "0.2.1",
+  "description": "dsh plugin: /swarm — a coordinator plus worker agents collaborating on a shared message board, with a browser board panel (Antigravity native-swarm contract)",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./board": "./lib/board.js",
+    "./handlers": "./lib/handlers.js",
+    "./panel": "./lib/panel.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml"
+      ]
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-chat"
+      ],
+      "platform": "web"
+    }
+  },
+  "files": [
+    "lib/*.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "swarm",
+    "agents",
+    "multi-agent",
+    "board"
+  ],
+  "scripts": {
+    "test": "node --test test/board.test.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.4"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tju-yxq/dsh-swarm.git",
+    "directory": "plugin"
+  }
+}

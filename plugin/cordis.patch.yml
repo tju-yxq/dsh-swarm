@@ -1,0 +1,11 @@
+# dsh-swarm bundle patch: applied automatically when this package is installed
+# through the profile's plugin manager (`dsh plugin add dsh-swarm`). Users who
+# install it by hand can copy this list into their own profile patch instead.
+- insert:
+    - id: swarm
+      name: "dsh-swarm"
+      config:
+        # 板子与面板的落盘位置；省略则为 $DSH_HOME/storages/swarm
+        # storageRoot: "~/.dsh/storages/swarm"
+        # swarm_wait 单次工具调用内的轮询预算（毫秒）
+        waitBudgetMs: 3000
