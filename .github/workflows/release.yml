@@ -1,11 +1,9 @@
 name: release
 
-# 打 tag（v*）即发布。两条通道：
-#  - npm 官方 registry：需要仓库 secret NPM_TOKEN（Automation 类型，绕过 OTP）
-#  - GitHub Packages：用内置 GITHUB_TOKEN，无需任何 secret（需要 @scope 名，见下）
-#
-# 本包目前是不带 scope 的 `dsh-swarm`，GitHub Packages 只接受 @scope/name，
-# 所以 GH Packages 通道默认跳过；要用就先把包名改成 @<owner>/dsh-swarm 再打开它。
+# 发布通道：tag v* 或手动触发。
+# npm 官方 registry 需要仓库 secret NPM_TOKEN（Automation token）。
+# secrets 不能用在 step 的 if 里（否则整个 workflow 校验失败、0s 结束），
+# 所以这里把 token 注入环境变量，在 shell 里判断是否为空。
 
 on:
   push:
@@ -31,10 +29,11 @@ jobs:
       - name: test
         run: node --test test/board.test.mjs
       - name: publish
-        if: ${{ secrets.NPM_TOKEN != '' }}
-        run: npm publish --registry=https://registry.npmjs.org --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - name: explain skip
-        if: ${{ secrets.NPM_TOKEN == '' }}
-        run: echo "NPM_TOKEN 未配置，跳过 npm 发布（在 Settings → Secrets and variables → Actions 里加一个 Automation token 即可）"
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "::notice::NPM_TOKEN 未配置，跳过 npm 发布。添加方式：Settings → Secrets and variables → Actions → New repository secret，名字 NPM_TOKEN，值用 npm 的 Automation token。"
+            exit 0
+          fi
+          npm publish --registry=https://registry.npmjs.org --access public --provenance
